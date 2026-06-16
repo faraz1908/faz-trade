@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trading Terminal - Faz Trade</title>
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lightweight Charts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0b0f19; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 10px; }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        .glossy-panel {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.7) 0%, rgba(3, 7, 18, 0.9) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glossy-win {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(3, 7, 18, 0.85) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(16, 185, 129, 0.2);
+        }
+        .glossy-loss {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.15) 0%, rgba(3, 7, 18, 0.85) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(244, 63, 94, 0.2);
+        }
+
+        /* High-End Intro Animation Effects */
+        @keyframes customPulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        @keyframes revealUp {
+            0% { opacity: 0; transform: translateY(15px); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .animate-pulse-glow {
+            animation: customPulse 2.5s infinite ease-in-out;
+        }
+        .animate-reveal {
+            animation: revealUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans h-screen flex flex-col antialiased relative overflow-hidden select-none">
+
+    <!-- PREMIUM HIGH-GLOSS SPLASH INTRO SCREEN OVERLAY -->
+    <div id="terminal-intro-overlay" class="fixed inset-0 bg-gray-950 flex flex-col items-center justify-center z-[100] transition-all duration-800 cubic-bezier(0.77, 0, 0.175, 1)">
+        <!-- Ambient Radial Glow Map Backdrop -->
+        <div class="absolute w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse-glow"></div>
+        
+        <!-- Main Core Branded Block -->
+        <div class="text-center z-10 flex flex-col items-center px-6">
+            <!-- Brand Logo Frame -->
+            <div class="mb-4 opacity-0 animate-reveal" style="animation-delay: 200ms;">
+                <h1 class="text-4xl md:text-6xl font-black tracking-widest text-blue-500 bg-clip-text">
+                    FAZ<span class="text-white">TRADE</span>
+                </h1>
+            </div>
+            
+            <!-- Sleek Minimalist Divider Line -->
+            <div class="w-16 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent mb-5 opacity-0 animate-reveal" style="animation-delay: 500ms;"></div>
+            
+            <!-- Integrated Custom Developer Signature Branding -->
+            <div class="flex flex-col space-y-1 text-center opacity-0 animate-reveal" style="animation-delay: 750ms;">
+                <p class="text-xs uppercase tracking-[0.25em] font-medium text-gray-400">
+                    Created By <span class="text-blue-400 font-bold tracking-normal font-sans">Faraz Ahmed</span>
+                </p>
+                <p class="text-[10px] uppercase tracking-[0.3em] font-semibold text-gray-500">
+                    Designed By <span class="text-white tracking-normal font-mono text-[9px] bg-gray-900 border border-gray-800/60 px-1.5 py-0.5 rounded">FR Developer's</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Techy Bottom Indicator -->
+        <div class="absolute bottom-10 flex items-center space-x-2 text-[10px] tracking-widest text-gray-600 uppercase font-mono opacity-0 animate-reveal" style="animation-delay: 1100ms;">
+            <div class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-ping"></div>
+            <span>Initializing Secure Terminal Engine...</span>
+        </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-gray-900/90 border-b border-gray-800/80 px-4 py-2.5 flex items-center justify-between z-40 backdrop-blur-md h-14 shrink-0">
+        <div class="flex items-center space-x-3">
+            <span class="text-lg md:text-xl font-black tracking-wider text-blue-500">FAZ<span class="text-white">TRADE</span></span>
+            <span class="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-1.5 py-0.5 rounded border border-blue-500/20 hidden sm:inline-block">PRO</span>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            <div class="bg-gray-950 border border-gray-800 rounded-xl px-3 py-1 flex items-center space-x-2 shadow-inner">
+                <span class="text-[9px] text-gray-500 font-bold uppercase tracking-wider hidden xs:inline">Demo</span>
+                <span class="text-sm md:text-base font-black text-emerald-400 tracking-wide" id="balance-display">₹0.00</span>
+            </div>
+            
+            <div class="relative">
+                <button onclick="toggleDropdown()" class="flex items-center space-x-2 hover:bg-gray-800/60 p-1 px-2 rounded-xl transition cursor-pointer focus:outline-none">
+                    <div id="avatar-circle" class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-xs uppercase shadow-md">
+                        {% if request.user.first_name %}{{ request.user.first_name|slice:":2" }}{% else %}{{ username|slice:":2" }}{% endif %}
+                    </div>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500 transition-transform duration-200" id="dropdown-arrow"></i>
+                </button>
+
+                <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl p-1.5 z-50 backdrop-blur-md">
+                    <div class="px-2.5 py-1.5 border-b border-gray-800 mb-1 flex items-center space-x-2">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-500"></i>
+                        <span class="text-[11px] text-gray-400 truncate font-mono">{{ request.user.email }}</span>
+                    </div>
+                    <button onclick="openModal('modal-add-funds')" class="w-full text-left text-xs font-semibold text-emerald-400 hover:bg-emerald-950/40 p-2 rounded-lg transition flex items-center space-x-2.5">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5"></i> <span>Add Funds (Deposit)</span>
+                    </button>
+                    <button onclick="openModal('modal-change-name')" class="w-full text-left text-xs text-gray-300 hover:bg-gray-800 p-2 rounded-lg transition flex items-center space-x-2.5">
+                        <i data-lucide="user-round" class="w-3.5 h-3.5 text-gray-400"></i> <span>Edit Profile Name</span>
+                    </button>
+                    <button onclick="openModal('modal-change-password')" class="w-full text-left text-xs text-gray-300 hover:bg-gray-800 p-2 rounded-lg transition flex items-center space-x-2.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-gray-400"></i> <span>Change Password</span>
+                    </button>
+                    <div class="border-t border-gray-800 my-1"></div>
+                    <a href="/logout/" class="w-full text-left text-xs font-semibold text-rose-400 hover:bg-rose-950/30 p-2 rounded-lg transition flex items-center space-x-2.5 block">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span>Logout System</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col md:flex-row min-h-0 relative">
+        
+        <!-- LEFT/CENTER SIDE: Asset Controller & Chart -->
+        <main class="flex-1 flex flex-col min-h-0 bg-gray-950">
+            <div class="bg-gray-900/40 border-b border-gray-900 px-4 py-2 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center space-x-3">
+                    <select id="asset-select" class="bg-gray-900 border border-gray-800 text-gray-100 font-bold px-2.5 py-1.5 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blue-500 cursor-pointer">
+                        {% for stock in stocks %}
+                            <option value="{{ stock.ticker }}">{{ stock.name }}</option>
+                        {% empty %}
+                            <option value="">No Stocks</option>
+                        {% endfor %}
+                    </select>
+                    <div>
+                        <div class="text-base md:text-lg font-black text-white tracking-tight leading-none" id="live-price">₹0.00</div>
+                        <div class="text-[10px] text-emerald-400 font-medium flex items-center mt-0.5" id="price-change">▲ +1.18%</div>
+                    </div>
+                </div>
+                <!-- MOBILE TIMER DASHBOARD INJECTOR -->
+                <div class="md:hidden flex items-center bg-gray-900 border border-gray-800 px-2 py-1 rounded-lg text-[10px]" id="mobile-timer-tray">
+                    <span class="text-gray-400 flex items-center"><i data-lucide="clock" class="w-3 h-3 text-amber-400 mr-1"></i> Active: <b id="active-count-mob" class="ml-1 text-white">0</b></span>
+                </div>
+                <div class="hidden xs:flex items-center space-x-4 text-[10px] text-gray-500 font-medium">
+                    <div>24h High <span class="text-gray-300 block font-semibold" id="asset-high">₹0.00</span></div>
+                    <div>24h Low <span class="text-gray-300 block font-semibold" id="asset-low">₹0.00</span></div>
+                </div>
+            </div>
+
+            <!-- Candlestick Chart Render Area -->
+            <div class="flex-1 relative bg-gray-950 min-h-0">
+                <div id="mobile-order-stack" class="md:hidden absolute top-3 right-3 left-3 z-30 flex flex-col space-y-1 max-h-24 overflow-y-auto pointer-events-none"></div>
+                <div class="absolute inset-0 flex items-center justify-center opacity-[0.02] pointer-events-none select-none z-0">
+                    <span class="text-8xl font-black tracking-widest text-white">FAZ</span>
+                </div>
+                <div id="chart-area" class="w-full h-full z-10 absolute inset-0"></div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDE PANEL (Desktop Only) -->
+        <aside class="hidden md:flex w-80 bg-gray-900 border-l border-gray-800/80 flex-col shrink-0 min-h-0">
+            <div class="p-4 border-b border-gray-800 flex flex-col space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Amount (INR)</label>
+                    <div class="relative flex items-center bg-gray-950 border border-gray-800 rounded-xl p-1">
+                        <button onclick="adjustAmount(-500)" class="w-8 h-8 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold rounded-lg transition focus:outline-none cursor-pointer">-</button>
+                        <input type="number" id="trade-amount" value="1000" min="100" class="w-full bg-transparent text-center font-black text-base text-white focus:outline-none">
+                        <button onclick="adjustAmount(500)" class="w-8 h-8 bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold rounded-lg transition focus:outline-none cursor-pointer">+</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Expiration</label>
+                    <div class="bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-300 font-semibold flex items-center justify-between">
+                        <span>15 Seconds</span>
+                        <i data-lucide="timer" class="w-3.5 h-3.5 text-gray-500"></i>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950/60 rounded-xl p-3 border border-gray-800/60 text-center">
+                    <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Payout</div>
+                    <div class="text-xl font-black text-emerald-400 mt-0.5" id="payout-amount">₹0.00</div>
+                    <div class="text-[9px] text-gray-500 mt-0.5">Fee: 2%</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="placeTrade('UP')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-xl shadow-lg shadow-emerald-500/10 flex flex-col items-center justify-center transition active:scale-95 cursor-pointer">
+                        <i data-lucide="trending-up" class="w-4 h-4 mb-0.5"></i>
+                        <span class="text-xs uppercase tracking-wider">HIGHER</span>
+                    </button>
+                    <button onclick="placeTrade('DOWN')" class="bg-rose-500 hover:bg-rose-600 text-white font-black py-3 rounded-xl shadow-lg shadow-rose-500/10 flex flex-col items-center justify-center transition active:scale-95 cursor-pointer">
+                        <i data-lucide="trending-down" class="w-4 h-4 mb-0.5"></i>
+                        <span class="text-xs uppercase tracking-wider">LOWER</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Active Desk Sidebar -->
+            <div class="flex-1 flex flex-col min-h-0 p-4">
+                <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+                    <span class="flex items-center"><i data-lucide="activity" class="w-3.5 h-3.5 mr-1.5 text-blue-500 animate-pulse"></i> Active Dashboard</span>
+                    <span class="text-gray-600 font-mono" id="active-count">0 Positions</span>
+                </h3>
+                <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-2" id="positions-list">
+                    <div id="empty-state" class="text-center py-16 border border-dashed border-gray-800/60 rounded-xl bg-gray-950/20 p-4">
+                        <i data-lucide="layers" class="w-6 h-6 mx-auto text-gray-700 mb-2"></i>
+                        <p class="text-gray-500 italic text-xs">No active running orders.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MOBILE BOTTOM EXECUTION LAYER -->
+    <div class="md:hidden bg-gray-900 border-t border-gray-800/80 px-4 py-3 flex flex-col gap-2.5 shrink-0 z-40">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex-1 flex items-center bg-gray-950 border border-gray-800 rounded-xl px-2 py-1">
+                <button onclick="adjustAmount(-500)" class="w-7 h-7 bg-gray-800 text-white font-bold rounded-lg text-sm focus:outline-none">-</button>
+                <input type="number" id="trade-amount-mob" value="1000" class="w-full bg-transparent text-center font-black text-sm text-white focus:outline-none" oninput="syncMobileInputs(this)">
+                <button onclick="adjustAmount(500)" class="w-7 h-7 bg-gray-800 text-white font-bold rounded-lg text-sm focus:outline-none">+</button>
+            </div>
+            <div class="bg-gray-950 border border-gray-800 px-3 py-1.5 rounded-xl text-right min-w-[100px]">
+                <p class="text-[9px] text-gray-500 font-bold leading-none uppercase">Return</p>
+                <p class="text-xs font-black text-emerald-400 mt-0.5" id="payout-amount-mob">₹0.00</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="placeTrade('UP')" class="bg-emerald-500 active:bg-emerald-600 text-white font-bold py-3 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/10">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                <span class="text-xs uppercase tracking-wider">CALL (UP)</span>
+            </button>
+            <button onclick="placeTrade('DOWN')" class="bg-rose-500 active:bg-rose-600 text-white font-bold py-3 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-rose-500/10">
+                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                <span class="text-xs uppercase tracking-wider">PUT (DOWN)</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed top-16 right-4 left-4 sm:left-auto z-50 flex flex-col space-y-3 w-auto sm:w-85 pointer-events-none"></div>
+
+    <!-- MODALS -->
+    <div id="modal-change-name" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-sm p-5 shadow-2xl">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Update User ID Label</h3>
+            <input type="text" id="input-new-name" placeholder="New Display Name" class="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-xs text-white focus:outline-none mb-3">
+            <div class="flex space-x-2 justify-end text-xs font-bold">
+                <button onclick="closeModal('modal-change-name')" class="bg-gray-800 text-gray-400 px-3 py-2 rounded-lg">Cancel</button>
+                <button onclick="submitNameChange()" class="bg-blue-600 text-white px-3 py-2 rounded-lg">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-change-password" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-sm p-5 shadow-2xl">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Change Security Token</h3>
+            <input type="password" id="input-old-pass" placeholder="Current Password" class="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-xs text-white focus:outline-none mb-2">
+            <input type="password" id="input-new-pass" placeholder="New Target Secret" class="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-xs text-white focus:outline-none mb-3">
+            <div class="flex space-x-2 justify-end text-xs font-bold">
+                <button onclick="closeModal('modal-change-password')" class="bg-gray-800 text-gray-400 px-3 py-2 rounded-lg">Cancel</button>
+                <button onclick="submitPasswordChange()" class="bg-blue-600 text-white px-3 py-2 rounded-lg">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-funds" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-gray-800 rounded-xl w-full max-w-sm p-5 shadow-2xl">
+            <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider mb-2">Inject Liquidity (Demo Cash)</h3>
+            <input type="number" id="input-fund-amount" value="5000" class="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-center font-black text-lg text-white focus:outline-none mb-3">
+            <div class="flex space-x-2 justify-end text-xs font-bold">
+                <button onclick="closeModal('modal-add-funds')" class="bg-gray-800 text-gray-400 px-3 py-2 rounded-lg">Cancel</button>
+                <button onclick="submitAddFunds()" class="bg-emerald-500 text-white px-3 py-2 rounded-lg">Load Cash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Engine Scripts -->
+    <script>
+        let balance = parseFloat("{{ request.user.userprofile.balance }}") || 13000;
+        let currentAsset = '';
+        let chart, candleSeries;
+        let lastClosePrice = 0.00;
+        let currentCandle = null;
+        let runningTradesCount = 0;
+
+        const assetConfig = {
+            {% for stock in stocks %}
+            "{{ stock.ticker }}": {
+                name: "{{ stock.name }}",
+                base: parseFloat("{{ stock.current_price }}"),
+                high: parseFloat("{{ stock.current_price }}") * 1.012,
+                low: parseFloat("{{ stock.current_price }}") * 0.985,
+                payout: parseFloat("{{ stock.payout_rate }}"),
+                precision: 2
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        };
+
+        // Automatic Intro Overlay Dismiss Engine
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const overlay = document.getElementById('terminal-intro-overlay');
+                if(overlay) {
+                    overlay.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+                    setTimeout(() => overlay.remove(), 800); // Clean DOM tree space completely
+                }
+            }, 3200); // 3.2 seconds pristine animation display window
+        });
+
+        function formatINR(val) {
+            return Number(val).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initChartEngine();
+            
+            document.getElementById('balance-display').innerText = '₹' + formatINR(balance);
+            
+            const assetSelect = document.getElementById('asset-select');
+            if (assetSelect && assetSelect.value) {
+                switchAsset(assetSelect.value);
+                updatePayoutAndCommission();
+                
+                assetSelect.addEventListener('change', (e) => {
+                    switchAsset(e.target.value);
+                    updatePayoutAndCommission();
+                });
+            }
+            document.getElementById('trade-amount').addEventListener('input', () => {
+                document.getElementById('trade-amount-mob').value = document.getElementById('trade-amount').value;
+                updatePayoutAndCommission();
+            });
+        });
+
+        function initChartEngine() {
+            const chartArea = document.getElementById('chart-area');
+            chart = LightweightCharts.createChart(chartArea, {
+                layout: { background: { type: 'fixed', color: '#030712' }, textColor: '#6b7280', fontSize: 10 },
+                grid: { vertLines: { color: '#111827' }, horzLines: { color: '#111827' } },
+                crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+                rightPriceScale: { borderColor: '#1f2937', autoScale: true },
+                timeScale: { borderColor: '#1f2937', timeVisible: true, secondsVisible: true, rightOffset: 10 },
+            });
+
+            candleSeries = chart.addCandlestickSeries({
+                upColor: '#10b981', downColor: '#f43f5e', borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#f43f5e',
+            });
+
+            window.addEventListener('resize', () => { chart.resize(chartArea.clientWidth, chartArea.clientHeight); });
+            setTimeout(() => chart.resize(chartArea.clientWidth, chartArea.clientHeight), 100);
+        }
+
+        function switchAsset(assetKey) {
+            if (!assetConfig[assetKey]) return;
+            currentAsset = assetKey;
+            const config = assetConfig[assetKey];
+            lastClosePrice = config.base;
+
+            document.getElementById('asset-high').innerText = '₹' + formatINR(config.high);
+            document.getElementById('asset-low').innerText = '₹' + formatINR(config.low);
+            updateLivePriceDOM(config.base);
+
+            let timestamp = Math.floor(Date.now() / 1000) - 100 * 60;
+            let mockData = [];
+            let price = config.base;
+
+            for (let i = 0; i < 100; i++) {
+                let open = price;
+                let close = price + (Math.random() - 0.5) * (config.base * 0.002);
+                mockData.push({ time: timestamp, open, high: Math.max(open, close), low: Math.min(open, close), close });
+                price = close;
+                timestamp += 60;
+            }
+            candleSeries.setData(mockData);
+            currentCandle = { ...mockData[mockData.length - 1] };
+            chart.timeScale().fitContent();
+            startLiveTicks();
+        }
+
+        let tickInterval = null;
+        function startLiveTicks() {
+            if(tickInterval) clearInterval(tickInterval);
+            tickInterval = setInterval(() => {
+                const changePercent = (Math.random() - 0.5) * 0.0006;
+                const newPrice = lastClosePrice * (1 + changePercent);
+                lastClosePrice = newPrice;
+                updateLivePriceDOM(newPrice);
+
+                const currentMinuteBucket = Math.floor(Date.now() / 1000 / 60) * 60;
+                if (currentCandle && currentMinuteBucket === currentCandle.time) {
+                    currentCandle.close = newPrice;
+                    currentCandle.high = Math.max(currentCandle.high, newPrice);
+                    currentCandle.low = Math.min(currentCandle.low, newPrice);
+                } else {
+                    currentCandle = { time: currentMinuteBucket, open: newPrice, high: newPrice, low: newPrice, close: newPrice };
+                }
+                candleSeries.update(currentCandle);
+            }, 1000);
+        }
+
+        function updateLivePriceDOM(price) {
+            document.getElementById('live-price').innerText = '₹' + formatINR(price);
+        }
+
+        function updatePayoutAndCommission() {
+            let investment = parseFloat(document.getElementById('trade-amount').value) || 0;
+            const config = assetConfig[currentAsset];
+            let payoutRate = config ? config.payout : 0.85;
+            let netPayout = investment + (investment * (payoutRate <= 1 ? payoutRate : payoutRate / 100));
+
+            document.getElementById('payout-amount').innerText = '₹' + formatINR(netPayout);
+            document.getElementById('payout-amount-mob').innerText = '₹' + formatINR(netPayout);
+        }
+
+        window.adjustAmount = function(change) {
+            let dInput = document.getElementById('trade-amount');
+            let mInput = document.getElementById('trade-amount-mob');
+            let val = (parseFloat(dInput.value) || 1000) + change;
+            if (val < 100) val = 100;
+            dInput.value = val;
+            mInput.value = val;
+            updatePayoutAndCommission();
+        };
+
+        window.syncMobileInputs = function(el) {
+            document.getElementById('trade-amount').value = el.value;
+            updatePayoutAndCommission();
+        }
+
+        window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
+        window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
+        window.toggleDropdown = function() {
+            document.getElementById('profile-dropdown').classList.toggle('hidden');
+            document.getElementById('dropdown-arrow').classList.toggle('rotate-180');
+        };
+
+        window.placeTrade = function(direction) {
+            let investment = parseFloat(document.getElementById('trade-amount').value) || 0;
+            if (investment > balance) { alert("Insufficient funds!"); return; }
+
+            const config = assetConfig[currentAsset];
+            const stockNameStr = config ? config.name : currentAsset;
+
+            fetch('/api/place-trade/', { 
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ ticker: currentAsset, amount: investment, direction: direction, duration: 15 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    balance = data.new_balance;
+                    document.getElementById('balance-display').innerText = '₹' + formatINR(balance);
+
+                    const emptyState = document.getElementById('empty-state');
+                    if (emptyState) emptyState.remove();
+
+                    runningTradesCount++;
+                    document.getElementById('active-count').innerText = `${runningTradesCount} Positions`;
+                    document.getElementById('active-count-mob').innerText = runningTradesCount;
+
+                    const list = document.getElementById('positions-list');
+                    const mobStack = document.getElementById('mobile-order-stack');
+                    const rId = 'trade-' + data.trade_id;
+                    
+                    const cardContent = `
+                        <div class="flex flex-col space-y-0.5 pointer-events-auto">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-black text-xs text-white tracking-wide">${currentAsset}</span>
+                                <span class="text-[9px] px-1 py-0.5 rounded font-black tracking-widest uppercase ${direction === 'UP' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+                                    ${direction === 'UP' ? 'CALL' : 'PUT'}
+                                </span>
+                            </div>
+                            <span class="text-[10px] text-gray-400 font-medium truncate max-w-[140px]">${stockNameStr}</span>
+                            <span class="text-[10px] text-gray-500 font-semibold font-mono">Amt: ₹${formatINR(investment)}</span>
+                        </div>
+                        <div class="text-right flex flex-col items-end justify-center pointer-events-auto">
+                            <span id="tm-${rId}" class="text-[11px] font-black text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-lg flex items-center font-mono shadow-inner">
+                                <i data-lucide="clock" class="w-3 h-3 mr-1 animate-pulse"></i> 15s
+                            </span>
+                        </div>
+                    `;
+
+                    // Desktop Card Append
+                    const card = document.createElement('div');
+                    card.id = rId;
+                    card.className = "p-3 bg-gray-950/60 border-l-4 rounded-xl flex items-center justify-between backdrop-blur-sm transition-all duration-300 border-gray-800 " + (direction === 'UP' ? 'border-l-emerald-500 shadow-lg shadow-emerald-950/10' : 'border-l-rose-500 shadow-lg shadow-rose-950/10');
+                    card.innerHTML = cardContent;
+                    list.insertBefore(card, list.firstChild);
+
+                    // Mobile Card Overlay Stack Injector
+                    const mobCard = document.createElement('div');
+                    mobCard.id = 'mob-' + rId;
+                    mobCard.className = "p-2 bg-gray-900/90 border-l-4 rounded-xl flex items-center justify-between border-gray-800 backdrop-blur-md pointer-events-auto shadow-xl " + (direction === 'UP' ? 'border-l-emerald-500' : 'border-l-rose-500');
+                    mobCard.innerHTML = cardContent;
+                    mobStack.appendChild(mobCard);
+
+                    lucide.createIcons();
+
+                    let rem = 15;
+                    let timer = setInterval(() => {
+                        rem--;
+                        ['tm-' + rId, 'tm-mob-' + rId].forEach(id => {
+                            let el = document.getElementById(id) || document.querySelector(`#mob-${rId} #tm-${rId}`);
+                            if(el) el.innerHTML = `<i data-lucide="clock" class="w-3 h-3 mr-1 animate-pulse"></i> ${rem}s`;
+                        });
+
+                        if(rem <= 0) {
+                            clearInterval(timer);
+                            card.remove();
+                            mobCard.remove();
+                            
+                            runningTradesCount = Math.max(0, runningTradesCount - 1);
+                            document.getElementById('active-count').innerText = `${runningTradesCount} Positions`;
+                            document.getElementById('active-count-mob').innerText = runningTradesCount;
+                            
+                            if(runningTradesCount === 0 && !document.getElementById('empty-state')) {
+                                const placeholder = document.createElement('div');
+                                placeholder.id = 'empty-state';
+                                placeholder.className = "text-center py-16 border border-dashed border-gray-800/60 rounded-xl bg-gray-950/20 p-4";
+                                placeholder.innerHTML = `<i data-lucide="layers" class="w-6 h-6 mx-auto text-gray-700 mb-2"></i><p class="text-gray-500 italic text-xs">No active running orders.</p>`;
+                                list.appendChild(placeholder);
+                                lucide.createIcons();
+                            }
+                            settleTradeOnBackend(data.trade_id, stockNameStr, investment);
+                        }
+                    }, 1000);
+                }
+            });
+        };
+
+        function settleTradeOnBackend(tradeId, assetName, investmentAmt) {
+            fetch('/api/settle-trade/', { 
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ trade_id: tradeId })
+            })
+            .then(res => res.json())
+            .then(serverData => {
+                if (serverData.status === 'success') {
+                    balance = serverData.final_balance;
+                    document.getElementById('balance-display').innerText = '₹' + formatINR(balance);
+                    
+                    showTradeOutcomeToast(
+                        serverData.trade_status, 
+                        assetName, 
+                        investmentAmt, 
+                        formatINR(serverData.strike_price), 
+                        formatINR(serverData.expiry_price)
+                    );
+                }
+            });
+        }
+
+        window.showTradeOutcomeToast = function(type, name, investment, strike, expiry) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const isWin = type === 'WIN';
+            toast.className = `w-full ${isWin ? 'glossy-win' : 'glossy-loss'} p-4 rounded-2xl flex items-center space-x-3.5 transition-all duration-500 transform translate-x-full opacity-0 pointer-events-auto`;
+            
+            const config = assetConfig[currentAsset];
+            let payoutRate = config ? config.payout : 0.85;
+            let profitMade = investment * (payoutRate <= 1 ? payoutRate : payoutRate / 100);
+
+            toast.innerHTML = `
+                <div class="p-2.5 ${isWin ? 'bg-emerald-400/20 text-emerald-300' : 'bg-rose-400/20 text-rose-300'} rounded-xl shadow-inner border border-white/10 flex items-center justify-center shrink-0">
+                    <i data-lucide="${isWin ? 'trophy' : 'trending-down'}" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-black tracking-wider text-white uppercase">${isWin ? 'PROFIT MATRIX SECURED' : 'ORDER EXPIRED'}</h4>
+                        <span class="text-[10px] font-mono opacity-60 text-gray-300">${type}</span>
+                    </div>
+                    <p class="text-[11px] text-gray-200 mt-0.5 truncate font-semibold">${name}</p>
+                    <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-white/5 text-[10px]">
+                        <span class="text-gray-400">Strike: <span class="text-white font-mono font-medium">₹${strike}</span></span>
+                        <span class="text-gray-400">Expiry: <span class="text-white font-mono font-medium">₹${expiry}</span></span>
+                    </div>
+                </div>
+                <div class="text-right flex flex-col justify-center shrink-0 border-l border-white/10 pl-3.5">
+                    <p class="text-[9px] font-bold text-gray-400 tracking-wider uppercase leading-none">${isWin ? 'RETURNS' : 'LOSS'}</p>
+                    <p class="text-sm font-black tracking-tight mt-1 ${isWin ? 'text-emerald-300' : 'text-rose-400'} font-mono">
+                        ${isWin ? '+₹' + formatINR(investment + profitMade) : '-₹' + formatINR(investment)}
+                    </p>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+            
+            setTimeout(() => toast.classList.remove('translate-x-full', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 500);
+            }, 4500);
+        };
+
+        function getCookie(name) {
+            let val = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        val = decodeURIComponent(cookie.substring(name.length + 1)); break;
+                    }
+                }
+            }
+            return val;
+        }
+    </script>
+</body>
+</html>

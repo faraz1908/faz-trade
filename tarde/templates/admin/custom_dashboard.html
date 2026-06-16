@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Options - Custom Admin Control Panel</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+    <!-- Top Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-red-500 text-white p-2 rounded-lg font-bold tracking-wider animate-pulse text-xs">
+                MANIPULATION MODE
+            </div>
+            <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+                Crypto/Stock Binary Admin
+            </h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-sm text-slate-400">Welcome, <strong class="text-slate-200">{{ request.user.username }}</strong></span>
+            <a href="/" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">View Site</a>
+        </div>
+    </header>
+
+    <main class="p-6 max-w-7xl mx-auto space-y-6">
+
+        <!-- Market Control Panel (MANIPULATION CONTROLLER) -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-200">Global Market Trend Override</h2>
+                    <p class="text-xs text-slate-400">You Can Manage Your All Active Stock Here.</p>
+                </div>
+                <!-- Current Status Badge -->
+                <div class="flex items-center gap-2 bg-slate-950 px-4 py-2 rounded-lg border border-slate-800 w-fit">
+                    <span class="text-xs text-slate-400">Active Mode:</span>
+                    <span id="current-mode-badge" class="text-sm font-bold tracking-wider uppercase 
+                        {% if market_status == 'UP' %}text-emerald-400
+                        {% elif market_status == 'DOWN' %}text-rose-400
+                        {% else %}text-amber-400{% endif %}">
+                        {{ market_status }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button onclick="setMarketTrend('UP')" class="flex items-center justify-center gap-2 bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/30 text-emerald-400 py-3 rounded-xl font-bold transition cursor-pointer group">
+                    <i class="fa-solid fa-arrow-trend-up group-hover:translate-y-[-2px] transition text-lg"></i>
+                    Force Green Candles (UP)
+                </button>
+                
+                <button onclick="setMarketTrend('DOWN')" class="flex items-center justify-center gap-2 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-400 py-3 rounded-xl font-bold transition cursor-pointer group">
+                    <i class="fa-solid fa-arrow-trend-down group-hover:translate-y/>[2px] transition text-lg"></i>
+                    Force Red Candles (DOWN)
+                </button>
+
+                <button onclick="setMarketTrend('NORMAL')" class="flex items-center justify-center gap-2 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/30 text-amber-400 py-3 rounded-xl font-bold transition cursor-pointer group">
+                    <i class="fa-solid fa-shuffle transition text-lg"></i>
+                    Let Market Decide (NORMAL)
+                </button>
+            </div>
+        </section>
+
+        <!-- Stats Aggregations Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Trading Volume -->
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl flex items-center justify-between shadow-md">
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Volume</p>
+                    <h3 class="text-2xl font-bold text-slate-100">₹{{ total_volume|floatformat:2 }}</h3>
+                </div>
+                <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-lg"><i class="fa-solid fa-chart-line text-xl"></i></div>
+            </div>
+
+            <!-- Total Commission -->
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl flex items-center justify-between shadow-md">
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Platform Cut (2%)</p>
+                    <h3 class="text-2xl font-bold text-emerald-400">₹{{ total_commission|floatformat:2 }}</h3>
+                </div>
+                <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg"><i class="fa-solid fa-sack-dollar text-xl"></i></div>
+            </div>
+
+            <!-- Admin Net Profit -->
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl flex items-center justify-between shadow-md">
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Admin Net Profit</p>
+                    <h3 class="text-2xl font-bold {% if admin_net_profit >= 0 %}text-emerald-400{% else %}text-rose-500{% endif %}">
+                        ₹{{ admin_net_profit|floatformat:2 }}
+                    </h3>
+                </div>
+                <div class="p-3 bg-cyan-500/10 text-cyan-400 rounded-lg"><i class="fa-solid fa-vault text-xl"></i></div>
+            </div>
+
+            <!-- Total Active Securities -->
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl flex items-center justify-between shadow-md">
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Stocks</p>
+                    <h3 class="text-2xl font-bold text-slate-100">{{ stocks.count }} Assets</h3>
+                </div>
+                <div class="p-3 bg-purple-500/10 text-purple-400 rounded-lg"><i class="fa-solid fa-cubes text-xl"></i></div>
+            </div>
+        </section>
+
+        <!-- Live Content Layout (Split View) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Recent 10 Live Trades Table -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
+                <div class="p-5 border-b border-slate-800 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-200 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                        Recent Live Bets (Top 10)
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950/50 text-xs text-slate-400 uppercase border-b border-slate-800">
+                            <tr>
+                                <th class="p-4">User</th>
+                                <th class="p-4">Asset</th>
+                                <th class="p-4">Direction</th>
+                                <th class="p-4">Investment</th>
+                                <th class="p-4">Strike vs Expiry</th>
+                                <th class="p-4 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            {% for trade in recent_trades %}
+                            <tr class="hover:bg-slate-800/30 transition">
+                                <td class="p-4 font-medium text-slate-200">{{ trade.user.username }}</td>
+                                <td class="p-4 font-mono text-xs text-cyan-400">{{ trade.stock.ticker }}</td>
+                                <td class="p-4">
+                                    {% if trade.direction == 'UP' %}
+                                    <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">▲ CALL</span>
+                                    {% else %}
+                                    <span class="text-xs bg-rose-500/10 text-rose-400 px-2 py-0.5 rounded border border-rose-500/20 font-bold">▼ PUT</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 font-semibold">₹{{ trade.amount }}</td>
+                                <td class="p-4 text-xs font-mono text-slate-400">
+                                    {{ trade.strike_price }} ➔ <span class="text-slate-200">{{ trade.expiry_price|default:"--" }}</span>
+                                </td>
+                                <td class="p-4 text-center">
+                                    {% if trade.status == 'WIN' %}
+                                    <span class="text-xs font-bold text-emerald-400 uppercase bg-emerald-500/10 px-2 py-1 rounded">WIN</span>
+                                    {% elif trade.status == 'LOSS' %}
+                                    <span class="text-xs font-bold text-rose-400 uppercase bg-rose-500/10 px-2 py-1 rounded">LOSS</span>
+                                    {% else %}
+                                    <span class="text-xs font-bold text-amber-400 uppercase bg-amber-500/10 px-2 py-1 rounded animate-pulse">PENDING</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="p-8 text-center text-slate-500">No Trade Available!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Active Securities & Rates Config List -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl p-5 h-fit space-y-4">
+                <h3 class="font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-list text-indigo-400"></i> Asset Payout Rates
+                </h3>
+                <div class="space-y-3 max-h-[450px] overflow-y-auto pr-1">
+                    {% for stock in stocks %}
+                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex justify-between items-center hover:border-slate-700 transition">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-200 tracking-wide">{{ stock.name }}</h4>
+                            <span class="text-xs font-mono text-indigo-400">{{ stock.ticker }}</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold text-slate-300">₹{{ stock.current_price }}</p>
+                            <span class="text-xs bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-bold px-2 py-0.5 rounded">
+                                
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- AJAX Manipulation Script Node -->
+    <script>
+        function setMarketTrend(mode) {
+            // views.py ke update_market_control_api function ko directly hit karega
+            fetch('/update-market-control-api/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ trend_mode: mode })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    // Badge ka content aur styling realtime badlo bina screen refresh kiye
+                    const badge = document.getElementById('current-mode-badge');
+                    badge.innerText = mode;
+                    
+                    // Reset Classes
+                    badge.className = "text-sm font-bold tracking-wider uppercase ";
+                    if(mode === 'UP') badge.classList.add('text-emerald-400');
+                    else if(mode === 'DOWN') badge.classList.add('text-rose-400');
+                    else badge.classList.add('text-amber-400');
+
+                    alert(data.message);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error updating market logic:', error);
+                alert('Something went wrong. URL endpoints verify kariye bhai!');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FazTrade login – Access your trading account</title>
+    
+    <!-- Fallback Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lucide Icons for crisp SVG rendering -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- PURE CSS BACKUP FOR ABSOLUTE SAFETY (Agar CDN fail ho tab bhi layout na toote) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-col: column;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #1e293b;
+        }
+
+        header {
+            width: 100%;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-logo {
+            font-weight: 800;
+            font-size: 20px;
+            color: #0f172a;
+            letter-spacing: -0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logo-dots {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5px;
+        }
+
+        .logo-dots span:nth-child(1) { width: 16px; height: 3px; background-color: #1e293b; border-radius: 99px; }
+        .logo-dots span:nth-child(2) { width: 12px; height: 3px; background-color: #1e293b; border-radius: 99px; }
+
+        nav {
+            display: flex;
+            gap: 28px;
+            margin-left: 40px;
+        }
+
+        nav a {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        nav a:hover { color: #000000; }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            background-color: #f0f1f3;
+            border: 1px solid rgba(203, 213, 225, 0.4);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.02);
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 20px;
+        }
+
+        .tabs-container {
+            width: 100%;
+            background-color: #e2e4e8;
+            padding: 3px;
+            border-radius: 12px;
+            display: flex;
+            margin-bottom: 20px;
+            user-select: none;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 9px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .active-tab {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .input-group {
+            background-color: rgba(226, 228, 232, 0.7);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 8px 16px;
+            margin-bottom: 14px;
+            transition: all 0.2s;
+        }
+
+        .input-group:focus-within {
+            border-color: #cbd5e1;
+            background-color: #f1f5f9;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-field {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+            margin-top: 2px;
+            padding: 0;
+        }
+
+        .pass-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 2px;
+        }
+
+        .toggle-pass-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            margin-left: 8px;
+        }
+
+        .toggle-pass-btn:hover { color: #475569; }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 2px;
+            margin-bottom: 14px;
+        }
+
+        .checkbox-container input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-container label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Cloudflare Fake Widget Replica */
+        .cloudflare-mock {
+            width: 100%;
+            background-color: #2d2d2d;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #404040;
+            margin-bottom: 14px;
+            user-select: none;
+        }
+
+        .cf-left { display: flex; align-items: center; gap: 12px; }
+        .cf-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cf-text { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+        .cf-right { display: flex; flex-direction: column; align-items: flex-end; }
+        .cf-brand { font-size: 10px; font-weight: 900; color: #f97316; letter-spacing: 0.05em; text-transform: uppercase; }
+        .cf-links { display: flex; gap: 6px; font-size: 8.5px; color: #a3a3a3; margin-top: 2px; }
+        .cf-links a { color: #a3a3a3; text-decoration: none; }
+        .cf-links a:hover { text-decoration: underline; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px 0;
+            background-color: #00e676;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #020617;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover { background-color: #00d46c; }
+        .submit-btn:active { transform: scale(0.995); }
+
+        /* Social Divider */
+        .divider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .divider-line { flex: 1; height: 1px; background-color: rgba(203, 213, 225, 0.7); }
+        .divider-text { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; }
+
+        .social-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .social-btn {
+            width: 44px;
+            height: 44px;
+            background-color: #ffffff;
+            border: 1px solid rgba(203, 213, 225, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+        }
+
+        .social-btn:hover { background-color: #f8fafc; transform: scale(1.05); }
+        .social-btn:active { transform: scale(0.95); }
+
+        .recovery-wrapper { text-align: center; margin-top: 14px; }
+        .recovery-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: #059669;
+            text-decoration: none;
+        }
+        .recovery-link:hover { color: #047857; }
+
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 16px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #94a3b8;
+            border-top: 1px solid rgba(226, 228, 232, 0.4);
+            background-color: #ffffff;
+        }
+
+        .error-banner {
+            padding: 12px;
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- TOP HEADER NAVBAR -->
+    <header>
+        <div style="display: flex; align-items: center;">
+            <div class="brand-logo">
+                <span>FAZTrade</span>
+                <div class="logo-dots">
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            <nav class="hidden md:flex">
+                <a href="#">Regulation</a>
+                <a href="#">About us</a>
+                <a href="#">Help Center</a>
+                <a href="#">Assets</a>
+            </nav>
+        </div>
+        <div style="color: #475569; cursor: pointer;">
+            <i data-lucide="help-circle" style="width: 22px; height: 22px;"></i>
+        </div>
+    </header>
+
+    <!-- CORE AUTH INTERACTION BOX -->
+    <main>
+        <div class="auth-card">
+            <h2 class="auth-title">Authorization</h2>
+
+            <!-- SWITCH BUTTON TABS -->
+            <div class="tabs-container">
+                <button type="button" id="tab-login" onclick="toggleAuthMode('login')" class="tab-btn">Login</button>
+                <button type="button" id="tab-register" onclick="toggleAuthMode('register')" class="tab-btn">Registration</button>
+            </div>
+
+            <!-- DYNAMIC BACKEND ERROR ALERTS -->
+            {% if error %}
+                <div class="error-banner">
+                    <i data-lucide="alert-circle" style="width: 16px; height: 16px; shrink: 0;"></i>
+                    <span>{{ error }}</span>
+                </div>
+            {% endif %}
+
+            <!-- MASTER CONTROLLER FORM -->
+            <form method="POST" action="{% url 'auth' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="form-action" value="login">
+
+                <!-- EMAIL -->
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" name="email" required value="{{ old_email|default:'' }}" placeholder="example@mail.com" class="input-field">
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <div class="pass-wrapper">
+                        <input type="password" name="password" id="password-input" required placeholder="••••••••" class="input-field" style="tracking-wider">
+                        <button type="button" onclick="revealPasswordSecret()" class="toggle-pass-btn">
+                            <i data-lucide="eye" id="eye-icon" style="width: 16px; height: 16px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LOGIN DYNAMIC BLOCKS: DONT REMEMBER & CLOUDFLARE WIDGET -->
+                <div id="login-addons">
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="dont-remember" name="dont_remember">
+                        <label for="dont-remember">Don't remember me</label>
+                    </div>
+                    
+                    <!-- Exact Replica Widget Screenshot 2 -->
+                    <div class="cloudflare-mock">
+                        <div class="cf-left">
+                            <div class="cf-check">
+                                <i data-lucide="check" style="width: 12px; height: 12px; color: white; stroke-width: 4;"></i>
+                            </div>
+                            <span class="cf-text">Success!</span>
+                        </div>
+                        <div class="cf-right">
+                            <span class="cf-brand">Cloudflare</span>
+                            <div class="cf-links">
+                                <a href="#">Privacy</a>
+                                <span>•</span>
+                                <a href="#">Help</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CALL TO ACTION ACTION TRIGGER BUTTON -->
+                <button type="submit" id="submit-action-btn" class="submit-btn">Log In</button>
+
+                <!-- REGISTER DYNAMIC BLOCKS: INTEGRATIONS -->
+                <div id="register-addons" class="hidden">
+                    <div class="divider-container">
+                        <span class="divider-line"></span>
+                        
+                    </div>
+                </div>
+
+                <!-- PASSWORD RECOVERY WRAPPER -->
+                <div id="recovery-link-container" class="recovery-wrapper">
+                    <a href="#" class="recovery-link">Forgot your password?</a>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- FOOTER STATUTORY SECTION -->
+    <footer>
+        By pressing Register, you confirm that you are of legal age and accept the Service Agreement.
+    </footer>
+
+    <!-- INTERACTIVE DOM JAVASCRIPT ENGINE -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            toggleAuthMode("{{ active_tab|default:'login' }}");
+        });
+
+        function toggleAuthMode(mode) {
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const formAction = document.getElementById('form-action');
+            const submitActionBtn = document.getElementById('submit-action-btn');
+            const loginAddons = document.getElementById('login-addons');
+            const registerAddons = document.getElementById('register-addons');
+            const recoveryLink = document.getElementById('recovery-link-container');
+
+            if (mode === 'login') {
+                tabLogin.classList.add('active-tab');
+                tabRegister.classList.remove('active-tab');
+                formAction.value = 'login';
+                submitActionBtn.innerText = 'Log In';
+                
+                loginAddons.classList.remove('hidden');
+                registerAddons.classList.add('hidden');
+                recoveryLink.classList.remove('hidden');
+            } else {
+                tabRegister.classList.add('active-tab');
+                tabLogin.classList.remove('active-tab');
+                formAction.value = 'register';
+                submitActionBtn.innerText = 'Register';
+                
+                loginAddons.classList.add('hidden');
+                registerAddons.classList.remove('hidden');
+                recoveryLink.classList.add('hidden');
+            }
+        }
+
+        function revealPasswordSecret() {
+            const passInput = document.getElementById('password-input');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons({ attrs: { style: 'width: 16px; height: 16px;' }, container: passInput.parentElement });
+        }
+    </script>
+</body>
+</html>

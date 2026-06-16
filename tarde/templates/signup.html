@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Faz Trade</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md bg-gray-900 border border-gray-800 p-8 rounded-2xl shadow-2xl">
+        <!-- Logo Section -->
+        <div class="text-center mb-8">
+            <span class="text-3xl font-black tracking-wider text-blue-500">FAZ<span class="text-white">TRADE</span></span>
+            <p class="text-gray-400 text-sm mt-2">Join now and get ₹13,000 demo cash for trading</p>
+        </div>
+        
+        <!-- Error Handling -->
+        {% if error %}
+            <div class="bg-red-500/10 border border-red-500/20 text-red-400 text-sm p-3 rounded-xl mb-6 text-center font-medium">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- Form -->
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Choose Username</label>
+                <input type="text" name="username" autocomplete="off" placeholder="e.g., faraz_khan" 
+                       class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 text-gray-100 transition" required>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Secure Password</label>
+                <input type="password" name="password" placeholder="••••••••" 
+                       class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 text-gray-100 transition" required>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition duration-150 shadow-lg shadow-blue-600/20 mt-2">
+                Create Account & Claim ₹13,000
+            </button>
+        </form>
+
+        <!-- Toggle Link -->
+        <p class="text-sm text-gray-400 mt-6 text-center">
+            Already Have An Account? <a href="{% url 'login' %}" class="text-blue-400 font-semibold hover:underline">Sign In </a>
+        </p>
+    </div>
+
+</body>
+</html>
